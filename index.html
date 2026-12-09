@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yourname.dev</title>
+  <meta name="description" content="Webエンジニア yourname のポートフォリオ。日記・技術ブログ・GitHub・SNSへのリンク集です。">
+  <meta property="og:title" content="yourname.dev">
+  <meta property="og:description" content="スワイプして見ていくポートフォリオ">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <a class="logo" href="./">yourname<span>.dev</span></a>
+      <button class="toggle" id="toggle" type="button" aria-pressed="false">一覧で見る</button>
+    </header>
+
+    <div class="progress">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <span class="counter" id="counter"></span>
+    </div>
+
+    <section class="stage" aria-label="カード">
+      <div class="deck" id="deck"></div>
+
+      <div class="match" id="match" hidden>
+        <div class="match-text">
+          <span class="match-label">IT'S A MATCH</span>
+          <h1 class="match-title">マッチ<br>しました!</h1>
+          <p class="match-desc">最後まで見てくれてありがとうございます。気になったら、気軽に声をかけてください。</p>
+        </div>
+        <div class="match-actions">
+          <!-- 連絡先とGitHubのURLを書き換えてください -->
+          <a class="btn btn-primary" href="mailto:you@example.com">連絡する</a>
+          <a class="btn btn-outline" href="https://github.com/yourname" target="_blank" rel="noopener">GitHubを見る</a>
+          <button class="btn-text" id="reset" type="button">もう一度はじめから見る</button>
+        </div>
+      </div>
+
+      <ul class="list" id="list" hidden></ul>
+    </section>
+
+    <div class="controls" id="controls">
+      <button class="ctrl ctrl-nope" id="nope" type="button" aria-label="次へ">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <button class="ctrl ctrl-back" id="back" type="button" aria-label="ひとつ戻る">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>
+      </button>
+      <button class="ctrl ctrl-like" id="like" type="button" aria-label="見に行く">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>
+      </button>
+    </div>
+    <p class="hint" id="hint">右にスワイプで見に行く ・ 左で次へ</p>
+
+    <noscript>
+      <p class="noscript">JavaScriptが無効のため、リンク一覧を表示しています。</p>
+      <ul class="noscript-list">
+        <li><a href="https://example.com/diary">日記</a></li>
+        <li><a href="https://example.com/blog">技術ブログ</a></li>
+        <li><a href="https://github.com/yourname">GitHub</a></li>
+        <li><a href="https://x.com/yourname">X</a></li>
+        <li><a href="https://example.com/works">作ったもの</a></li>
+      </ul>
+    </noscript>
+  </main>
+
+  <script>
+    // ===== カードの中身(ここを書き換えれば内容が変わります) =====
+    const CARDS = [
+      { kind: 'PROFILE', label: 'HELLO', title: 'yourname', profile: true, color: '#FFD84D', fg: '#17171A',
+        desc: '本業はWebエンジニア。週1で、知らない業界に飛び込んでバイトするのが趣味です。',
+        tags: ['Webエンジニア', '週1で接客', '好奇心旺盛'], url: '' },
+      { kind: 'SITE', label: 'DIARY', title: '日記', color: '#FF8A5B', fg: '#17171A',
+        desc: 'バイト先での出来事や、日々気づいたことをゆるく書いています。',
+        tags: ['雑記', 'ゆるめ'], url: 'https://example.com/diary' },
+      { kind: 'SITE', label: 'BLOG', title: '技術ブログ', color: '#3D5AFE', fg: '#FFFFFF',
+        desc: '業務や個人開発でハマったこと、試してみた技術のメモ。',
+        tags: ['Web', '学習ログ'], url: 'https://example.com/blog' },
+      { kind: 'CODE', label: 'GITHUB', title: 'GitHub', color: '#1F1F24', fg: '#FFFFFF',
+        desc: 'このサイトのソースや、個人で作ったものを置いています。',
+        tags: ['ソース公開', '個人開発'], url: 'https://github.com/yourname' },
+      { kind: 'SNS', label: 'X', title: 'X', color: '#8BD3C7', fg: '#17171A',
+        desc: '日々のつぶやき。技術の話も、バイトの話も。',
+        tags: ['つぶやき'], url: 'https://x.com/yourname' },
+      { kind: 'WORKS', label: 'WORKS', title: '作ったもの', color: '#C9B8FF', fg: '#17171A',
+        desc: '個人開発のアプリや試作の置き場。このサイトもそのひとつ。',
+        tags: ['個人開発', '試作'], url: 'https://example.com/works' }
+    ];
+
+    const THRESHOLD = 100;     // これ以上ドラッグしたら飛ばす(px)
+    const DURATION = 300;      // 飛んでいくアニメーション(ms)
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const $ = (id) => document.getElementById(id);
+    const deck = $('deck'), dots = $('dots'), counter = $('counter');
+    const match = $('match'), list = $('list'), controls = $('controls'), hint = $('hint');
+    const toggle = $('toggle');
+
+    let index = 0;
+    let busy = false;
+    let listMode = false;
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const num = (k) => String(k + 1).padStart(2, '0');
+    const shortUrl = (u) => u.replace(/^https?:\/\//, '');
+
+    function cardHTML(c, k) {
+      return `
+        <div class="card-top">
+          <div class="card-meta"><span>${num(k)}</span><span>${esc(c.kind)}</span></div>
+          ${c.profile ? '<div class="avatar" aria-hidden="true">写真</div>' : ''}
+          <span class="card-label">${esc(c.label)}</span>
+          <div class="stamp stamp-like" aria-hidden="true">見に行く</div>
+          <div class="stamp stamp-nope" aria-hidden="true">次へ</div>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">${esc(c.title)}</h2>
+          <p class="card-desc">${esc(c.desc)}</p>
+          <div class="tags">${c.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+          ${c.url ? `<a class="card-url" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(shortUrl(c.url))}</a>` : ''}
+        </div>`;
+    }
+
+    function makeCard(c, k, cls) {
+      const el = document.createElement('article');
+      el.className = 'card ' + cls;
+      el.style.setProperty('--c', c.color);
+      el.style.setProperty('--fg', c.fg);
+      el.innerHTML = cardHTML(c, k);
+      return el;
+    }
+
+    function renderProgress() {
+      dots.innerHTML = CARDS.map((_, k) =>
+        `<span class="dot ${k < index ? 'is-seen' : k === index ? 'is-current' : ''}"></span>`).join('');
+      counter.textContent = `${Math.min(index + 1, CARDS.length)} / ${CARDS.length}`;
+    }
+
+    function renderList() {
+      list.innerHTML = CARDS.map((c, k) => `
+        <li>
+          <button class="mini" type="button" data-k="${k}" style="--c:${c.color};--fg:${c.fg}">
+            <span class="mini-top"><span class="mini-num">${num(k)}</span><span class="mini-label">${esc(c.label)}</span></span>
+            <span class="mini-title">${esc(c.title)}</span>
+          </button>
+        </li>`).join('');
+    }
+
+    function render() {
+      renderProgress();
+      const done = index >= CARDS.length;
+
+      list.hidden = !listMode;
+      deck.hidden = listMode || done;
+      match.hidden = listMode || !done;
+      controls.hidden = listMode || done;
+      hint.hidden = listMode || done;
+      toggle.textContent = listMode ? 'スワイプで見る' : '一覧で見る';
+      toggle.setAttribute('aria-pressed', String(listMode));
+
+      if (listMode || done) return;
+
+      deck.innerHTML = '';
+      if (index + 1 < CARDS.length) deck.appendChild(makeCard(CARDS[index + 1], index + 1, 'is-next'));
+      const top = makeCard(CARDS[index], index, 'is-top');
+      deck.appendChild(top);
+      attachDrag(top);
+    }
+
+    function setStamps(card, x) {
+      card.querySelector('.stamp-like').style.opacity = Math.max(0, Math.min(1, x / 90));
+      card.querySelector('.stamp-nope').style.opacity = Math.max(0, Math.min(1, -x / 90));
+    }
+
+    function fly(dir) {
+      if (busy || listMode || index >= CARDS.length) return;
+      const card = deck.querySelector('.is-top');
+      if (!card) return;
+      busy = true;
+
+      // 右 = 見に行く(URLがあるカードだけ新しいタブで開く)
+      const c = CARDS[index];
+      if (dir === 'right' && c.url) window.open(c.url, '_blank', 'noopener');
+
+      const sign = dir === 'right' ? 1 : -1;
+      card.classList.remove('is-dragging');
+      card.style.transform = `translateX(${sign * 140}%) rotate(${sign * 24}deg)`;
+      setStamps(card, sign * 90);
+
+      setTimeout(() => { index++; busy = false; render(); }, reduceMotion ? 0 : DURATION);
+    }
+
+    function attachDrag(card) {
+      let startX = 0, dx = 0, dragging = false;
+
+      card.addEventListener('pointerdown', (e) => {
+        if (busy || e.target.closest('a')) return;
+        dragging = true; startX = e.clientX; dx = 0;
+        card.setPointerCapture(e.pointerId);
+        card.classList.add('is-dragging');
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        dx = e.clientX - startX;
+        card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+        setStamps(card, dx);
+      });
+
+      const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        card.classList.remove('is-dragging');
+        if (dx > THRESHOLD) fly('right');
+        else if (dx < -THRESHOLD) fly('left');
+        else { card.style.transform = ''; setStamps(card, 0); }
+      };
+      card.addEventListener('pointerup', end);
+      card.addEventListener('pointercancel', end);
+    }
+
+    $('like').addEventListener('click', () => fly('right'));
+    $('nope').addEventListener('click', () => fly('left'));
+    $('back').addEventListener('click', () => { if (!busy && index > 0) { index--; render(); } });
+    $('reset').addEventListener('click', () => { index = 0; render(); });
+    toggle.addEventListener('click', () => { listMode = !listMode; render(); });
+    list.addEventListener('click', (e) => {
+      const b = e.target.closest('.mini');
+      if (!b) return;
+      index = Number(b.dataset.k); listMode = false; render();
+    });
+
+    // キーボード操作(← 次へ / → 見に行く)
+    document.addEventListener('keydown', (e) => {
+      if (e.target.closest('input, textarea')) return;
+      if (e.key === 'ArrowRight') fly('right');
+      if (e.key === 'ArrowLeft') fly('left');
+    });
+
+    renderList();
+    render();
+  </script>
+</body>
+</html>
